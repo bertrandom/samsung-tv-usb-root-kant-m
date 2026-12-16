@@ -67,7 +67,14 @@ confirmation and refuses internal disks.
 
 ### Build with Docker
 
-Build the container image:
+GitHub Actions publishes multi-architecture images to GHCR on pushes to `main`
+and version tags (`v*`):
+
+```sh
+docker pull ghcr.io/bertrandom/samsung-tv-usb-root-kant-m:latest
+```
+
+You can also build the container image locally:
 
 ```sh
 docker build -t samsung-tv-usb-root-kant-m .
