@@ -65,29 +65,23 @@ sync
 On macOS, `tools/write_usb.sh` performs the same write with an explicit
 confirmation and refuses internal disks.
 
-### Build with Docker
+### Build with the published Docker image
 
-GitHub Actions publishes multi-architecture images to GHCR on pushes to `main`
-and version tags (`v*`):
+GitHub Actions publishes multi-architecture images to GitHub Container Registry
+(GHCR). Pull the latest image:
 
 ```sh
 docker pull ghcr.io/bertrandom/samsung-tv-usb-root-kant-m:latest
 ```
 
-You can also build the container image locally:
-
-```sh
-docker build -t samsung-tv-usb-root-kant-m .
-```
-
-Then mount the public key and an output directory:
+Then mount your public key at `/keys/authorized_keys` and an output directory:
 
 ```sh
 mkdir -p out
 docker run --rm \
   -v "$HOME/.ssh/id_ed25519.pub:/keys/authorized_keys:ro" \
   -v "$PWD/out:/src/out" \
-  samsung-tv-usb-root-kant-m
+  ghcr.io/bertrandom/samsung-tv-usb-root-kant-m:latest
 ```
 
 The key can also be supplied as key text through `AUTHORIZED_KEYS`, or
@@ -97,15 +91,21 @@ explicitly with `--authorized-keys`:
 docker run --rm \
   -e AUTHORIZED_KEYS="$(cat ~/.ssh/id_ed25519.pub)" \
   -v "$PWD/out:/src/out" \
-  samsung-tv-usb-root-kant-m
+  ghcr.io/bertrandom/samsung-tv-usb-root-kant-m:latest
 
 docker run --rm \
   -v "$PWD/id_ed25519.pub:/keys/my-key.pub:ro" \
   -v "$PWD/out:/src/out" \
-  samsung-tv-usb-root-kant-m --authorized-keys /keys/my-key.pub --dropbear-port 2222
+  ghcr.io/bertrandom/samsung-tv-usb-root-kant-m:latest \
+  --authorized-keys /keys/my-key.pub --dropbear-port 2222
 ```
 
 The resulting image is written to `out/kant-m-dropbear/usb.img`.
+
+To build the container image locally instead, run
+`docker build -t samsung-tv-usb-root-kant-m .` and substitute that local tag
+for `ghcr.io/bertrandom/samsung-tv-usb-root-kant-m:latest` in the commands
+above.
 
 Cold-boot the TV with the stick inserted (unplug from mains for ~3 minutes
 first). Then:
