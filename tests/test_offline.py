@@ -57,7 +57,7 @@ class OfflineChecks(unittest.TestCase):
             out = Path(directory)
             payload, cave, image = [out / name for name in ('payload.bin', 'cave.bin', 'p1.img')]
             payload.write_bytes(bytes.fromhex('0110a0e1') * 4)
-            self.run_tool('build_cave_blob_kant.py', '--profile', 'kant', '--payload', payload, '--out', cave)
+            self.run_tool('build_cave_blob_kant.py', '--payload', payload, '--out', cave)
             self.run_tool('build_trigger_kant.py', '--cave-blob', cave, '--out', image)
             result = self.run_tool('verify_trigger_kant.py', image, '--cave-blob', cave)
             self.assertIn('RESULT: PASS', result.stdout)
@@ -66,11 +66,14 @@ class OfflineChecks(unittest.TestCase):
             cave.write_bytes(altered)
             self.run_tool('verify_trigger_kant.py', image, '--cave-blob', cave, success=False)
 
-    def test_network_build_requires_explicit_target(self):
-        result = self.run_tool('build.py', '--variant', 'umh-boot', success=False)
-        self.assertIn('requires --beacon', result.stderr)
-        for endpoint in ('invalid:4444', '192.0.2.10:65535'):
-            self.run_tool('build.py', '--variant', 'umh-boot', '--beacon', endpoint, success=False)
+    def test_build_defaults_to_kant_m_dropbear(self):
+        # No --target or --variant: default should be kant-m dropbear.
+        result = self.run_tool('build.py', '--authorized-keys', '/nonexistent-key.pub',
+                               success=False)
+        self.assertIn('authorized key not found', result.stderr)
+        # Legacy M2 and reverse-shell variants are no longer supported.
+        self.run_tool('build.py', '--target', 'kant-m2', success=False)
+        self.run_tool('build.py', '--variant', 'umh-boot', success=False)
 
     def test_upstream_copy_and_license(self):
         actual = hashlib.sha256((ROOT / 'tools/mk_trigger.py').read_bytes()).hexdigest()

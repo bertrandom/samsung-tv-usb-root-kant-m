@@ -1,52 +1,50 @@
-# Provenance — Samsung Tizen TV (2018 Kant-M2)
+# Provenance — Samsung Tizen TV (2017 Frame, Kant-M)
 
 ## Device
 
 | | |
 |---|---|
-| Model | `QE49Q6FNA` (Q6F, 49", 2018) |
-| Platform | `18_KANTM2_QTV`, Tizen 4.0, Linux 4.1.10, ARMv7 |
-| Installed firmware | `T-KTM2DEUC-1400.2` |
-| Kernel load base | `0xc0008000` |
+| Device | 2017 Samsung Frame, Kant-M platform |
+| Firmware | `T-KTMAKUC` 1410.1 (`TIZEN-3.0-TRUNK2017-KantM-RELEASE`) |
+| Tizen | 3.0.0, build `T-KTMAKUC-REL-202602251505` |
+| Kernel | Linux 4.1.10 ARMv7, load base `0xc0008000` |
 
-## Firmware acquisition
+## Firmware acquisition and extraction
 
-Downloaded from Samsung's firmware download center:
-
-```text
-https://org.downloadcenter.samsung.com/content/FM/202607/20260729103150980/T-KTM2DEUC.zip
-```
+Firmware package used for the port: `T-KTMAKUC.zip`.
 
 | Artifact | SHA-256 |
 |---|---|
-| `T-KTM2DEUC.zip` | `0f30e46098495e88f809b637b977c7f3da55ae1603f3ce71d10bf057ace2ada4` |
-| `upgrade.msd` | `d913f5fc7e975dd0e7a3d05876886b57b803db08bad75872a780ce9bcfaae435` |
-| decrypted `uImage` | `5a9f1c491e0125836a3c75fec0f56b3064563316b06c0e0ecb6f073a185021f5` |
-| extracted `kernel.bin` | `3e370858c18794d262a0595bc10fc4af47a2a036473f2855493e508e9dd17567` |
+| `T-KTMAKUC.zip` | `f09733b139fd4be18468ad211ba5e867496d626932a2e271027abb4bf59b2d34` |
+| `upgrade.msd` | `1883734c4892a5a4da090992cbd6c41ff95a5d2405c98c6ab93b3103416069cf` |
+| `out-kantm/uImage` | `0d950f3d70b51aa43303998a8a8f6cbf21dddf8f041edd4e7d5560699a00ae2a` |
+| `out-kantm/platform.img` | `ab278426542896558bd1a35782f79055510dd9cd21e42ced0c1b24dd622ce6b8` |
+| `kantm-analysis/kernel.bin` (base `0xc0008000`) | `98f9a77ed88f565395d18c84ada116ae4527cd65c29aef7afd265f47615dbb8a` |
 
-`info.txt` inside the archive reports version 1400.2, build date 2026-06-05
-and key `2018_KANTM2_(A)/(R)`.
+`info.txt` inside the archive reports `model string: T-KTMAKUC`, version 1410.1,
+build 20260225, image
+`TIZEN-3.0-TRUNK2017-KantM-RELEASE_20260225.1`, release
+`SWU-OU_T-KTMAKUC-01410-260225-Release`.
 
-## Extraction
+Extraction steps used outside this repository:
 
-The working tree used for the port lives outside this repository:
-
-1. `unixtract` opens the `MSDU11` container and yields the partitions.
-2. `vdfs-unpack` extracts the Samsung VDFS4 `platform.img` rootfs.
-3. The Linux kernel is taken from the decrypted `uImage` and the `.text` is
+1. `unzip` extracts `T-KTMAKUC/image/upgrade.msd` (MSDU11).
+2. `bugficks/msddecrypt` decrypts the container with key
+   `T-KTM = d0d49d5f36f5c0da50062fbf32168f5b`.
+3. `gtors/vdfs-unpack` extracts the VDFS4 `platform.img` rootfs.
+4. The Linux kernel is taken from the decrypted `uImage` and `.text` is
    extracted as `kernel.bin` at base `0xc0008000`.
 
 The exFAT modules are extracted from the same firmware:
 
 | Module | SHA-256 |
 |---|---|
-| `exfat_core.ko` | `22f43de04d7ee4ff4183e99474e4b3c0a02a3690f1aa0636961daceebfe602cf` |
-| `exfat_fs.ko` | `e86e85c54e7b8feeb1f8bc56ca3ef877bb9bac09da65d8a3b020d76f964f5a90` |
+| `exfat_core.ko` | `bca8156fcc0134f3ca471f0738abd5cac642a177be47cf307f8c2b6e2509d11c` |
+| `exfat_fs.ko` | `573766ec18b3465258b1c7fc21bbf68d64e956edbad3d944742565f2038f24d2` |
 
-`exfat_core.ko` is byte-identical to the artifact published for this firmware
-family. Address re-derivation uses an `inputs/kernel.bin`; that file is not
-distributed here. Firmware, modules, decrypted images and device dumps must be
-obtained separately and kept out of Git.
+`exfat_core.ko` is byte-identical across the Kant family. Address
+re-derivation uses `kernel.bin`; firmware, modules, decrypted images and device
+dumps must be obtained separately and kept out of Git.
 
 ## Upstream
 
@@ -58,25 +56,26 @@ Reference commit: `223f1cd6cca185f93fe7db53ef71eb52963a7086`.
 `b2dfdd3edf94098c6b5c8c1245ffd186de2a41dfdbd567e523c2ff2b9078b355`.
 The upstream LICENSE is retained without modification.
 
-The Kant-M2 work adapts the upstream exFAT entry overflow and fixed-cave
-chain. Frame geometry and gadget addresses were checked against the Kant-M2
-firmware artifacts listed above. It does not extend upstream's hardware
-validation to this target automatically.
+The Kant-M work adapts the upstream exFAT entry overflow, fixed-cave chain and
+static dropbear payload. Frame geometry and gadget addresses were checked
+against the Kant-M firmware artifacts listed above. Upstream's hardware
+validation does not automatically extend to this target.
 
 ## Local changes
 
-* Kant-M2 frame offsets, gadgets and kernel entry points.
-* UEP gate at `0xc01cdecc` and the `call_usermodehelper` stage.
-* Independent trigger verifier and two-partition USB composer.
-* Deterministic FAT32 proof-volume generator.
-* Host-side relay and kernel report decoder.
-
-The exploit-stage logic is retained as used in the hardware experiments. The
-FAT32 generator and build wrapper are packaging additions, not a new hardware
-validation.
+* Kant-M kernel constants, trampoline (`0xc0417e58`), copy-window chain,
+  9-register frame layout and UEP gate at `0xc0211c70`.
+* Fixed-cave kernel stages for proof, UEP, dropbear, marker and diagnostic
+  profiles.
+* Trigger builder and independent first-principles exFAT verifier for the
+  Kant-M frame words (`r5@524`, `fp@548`, `sp@552`, `pc@556`).
+* FAT16 dropbear payload volume builder (`mtools`) and `stage1.sh` bootstrap.
+* Deterministic FAT32 proof-volume generator for the non-dropbear variants.
+* Offline packaging and image tests.
 
 ## License
 
 This is derivative work distributed under AGPL-3.0-only. Luminger's
-attribution and license must be preserved. Special thanks to Luminger and the
-researchers credited by the upstream project.
+attribution and license must be preserved. Dropbear/musl/GPL notices live under
+`payload/`. Special thanks to Luminger and the researchers credited by the
+upstream project.

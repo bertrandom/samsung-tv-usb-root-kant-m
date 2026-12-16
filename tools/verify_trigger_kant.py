@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-# Kant-M2 adaptation; see docs/PROVENANCE.md.
-"""Independently verify a built Kant trigger image.
+# Kant-M adaptation; see docs/PROVENANCE.md.
+"""Independently verify a built Kant-M trigger image.
 
 Parses the exFAT boot sector and root-directory FAT chain from first
 principles (no import of mk_trigger.py), finds the crafted file set
 (0x85 -> 0xC0 -> N x 0xC1), reconstructs the 30-byte-per-entry name stream,
-and checks the four frame words and the injected cave blob.
+and checks the frame words and the injected cave blob.
 
 This proves the on-disk image carries the intended bytes at the intended
 stream offsets. It does not prove the kernel will execute them.
@@ -16,11 +16,16 @@ import struct
 import sys
 
 CAVE = 0xC0008400
-DEST = CAVE - 40
-STORE_FRAME = CAVE + 40
 FAKE_SP = CAVE + 0xA00
-LDM_IP = 0xC04DDE3C
 INJECT_OFF = 1420
+
+TARGETS = {
+    "kant-m": {
+        "store_frame": CAVE + 36,
+        "ldm_ip": 0xC051ADEC,
+        "r5_copy_len": True,
+    },
+}
 
 
 def u16(b, o):
@@ -31,16 +36,14 @@ def u32(b, o):
     return struct.unpack_from("<I", b, o)[0]
 
 
-def u64(b, o):
-    return struct.unpack_from("<Q", b, o)[0]
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("image")
     ap.add_argument("--cave-blob")
+    ap.add_argument("--profile", choices=TARGETS, default="kant-m")
     ap.add_argument("--expect-num-ext", type=int)
     a = ap.parse_args()
+    target = TARGETS[a.profile]
 
     img = open(a.image, "rb").read()
     if len(img) < 512:
@@ -111,12 +114,14 @@ def main():
     if num_ext >= 255:
         raise SystemExit("num_ext 255 is the unusable u8-wrap value")
 
+    blob = open(a.cave_blob, "rb").read() if a.cave_blob else b""
     checks = [
-        ("r6  @528", 528, DEST),
-        ("fp  @548", 548, STORE_FRAME),
+        ("fp  @548", 548, target["store_frame"]),
         ("sp  @552", 552, FAKE_SP),
-        ("pc  @556", 556, LDM_IP),
+        ("pc  @556", 556, target["ldm_ip"]),
     ]
+    if blob:
+        checks.insert(0, ("r5  @524 (copy_len)", 524, len(blob)))
     ok = True
     for name, off_b, want in checks:
         got = u32(stream, off_b)
@@ -125,8 +130,7 @@ def main():
             ok = False
         print(f"  {name}: got {got:#010x} want {want:#010x} [{status}]")
 
-    if a.cave_blob:
-        blob = open(a.cave_blob, "rb").read()
+    if blob:
         if INJECT_OFF + len(blob) > len(stream):
             raise SystemExit("cave blob exceeds stream")
         got = stream[INJECT_OFF:INJECT_OFF + len(blob)]
@@ -134,13 +138,11 @@ def main():
         if got != blob:
             ok = False
         print(f"  cave blob @{INJECT_OFF}: {len(blob)} bytes [{status}]")
-        # The only zero halfword must be at blob offset 10 (copy_len high half).
         zeros = [i for i in range(0, len(blob), 2)
                  if struct.unpack_from("<H", blob, i)[0] == 0]
-        bad = [z for z in zeros if z != 10]
         print(f"  blob zero halfwords: {[hex(z) for z in zeros]} "
-              f"(allowed only 0xa) [{'OK' if not bad else 'BAD'}]")
-        if bad:
+              f"(none allowed) [{'OK' if not zeros else 'BAD'}]")
+        if zeros:
             ok = False
 
     print("RESULT:", "PASS" if ok else "FAIL")

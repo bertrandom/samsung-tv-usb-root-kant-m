@@ -4,50 +4,52 @@
 
 | Target | Evidence |
 |---|---|
-| QE49Q6FNA / 18_KANTM2_QTV / T-KTM2DEUC 1400.2 | Interactive root Bash observed on one device |
-| Other Kant-M2 models on T-KTM2DEUC | Same exFAT driver path; kernel constants not checked per image |
-| Other Kant-M2 firmware releases | Kernel addresses must be re-derived unless the kernel is identical |
-| Upstream Muse-M / T-MSMDEUC targets | Outside this port; use the upstream project |
+| 2017 Samsung Frame / Kant-M / T-KTMAKUC 1410.1 | Root SSH shell observed on one device |
+| Other Kant-M models on the same kernel image | Same exFAT driver path; kernel constants must match byte-for-byte |
+| Other Kant-M firmware releases | Kernel addresses, trampoline and frame layout must be re-derived unless the kernel is identical |
+| Kant-M2 / upstream Muse-M / T-MSMDEUC targets | Outside this port; use the upstream project or a separate port |
 
-This is a port for the Kant-M2 platform, not for a single TV. The exFAT
-`num_ext` overflow lives in the shipped `exfat_core.ko` and is present in the
-Kant-M2 driver. The module is byte-identical to the artifact published for
-this firmware family, so the vulnerability and the injection geometry carry
-across Kant-M2 models that ship the same driver.
+The original research and this port target the 2017 Samsung Frame on the
+Kant-M platform, firmware `T-KTMAKUC` 1410.1
+(`TIZEN-3.0-TRUNK2017-KantM-RELEASE`, Tizen 3.0.0 build
+`T-KTMAKUC-REL-202602251505`).
 
-The kernel chain is different: the cave address, gadget addresses, UEP gate
-and usermode-helper symbol are read from a specific `kernel.bin`. A different
-firmware release can change any of them. Matching a version string does not
-establish that another device's kernel is identical. Re-derive the constants
-from the target image before building for another release.
+The exFAT `num_ext` overflow lives in the shipped `exfat_core.ko` and is present
+in the Kant-M driver. The vulnerable module is byte-identical across the Kant
+family checked here, and the injection offset (1420) and ffsReadDir frame
+geometry carry across. The kernel chain is different from Kant-M2: the cave
+address and gadgets, the trampoline needed because Kant-M's copy window reads
+its length from `r5`, the UEP gate and the usermode-helper symbol are read from
+a specific `kernel.bin`. A different firmware release can change any of them.
+Matching a version string does not establish that another device's kernel is
+identical. Re-derive the constants from the target image before building for
+another release.
 
 ## Firmware artifacts used for this port
 
 | Artifact | SHA-256 |
 |---|---|
-| T-KTM2DEUC.zip | `0f30e46098495e88f809b637b977c7f3da55ae1603f3ce71d10bf057ace2ada4` |
-| upgrade.msd | `d913f5fc7e975dd0e7a3d05876886b57b803db08bad75872a780ce9bcfaae435` |
-| decrypted uImage | `5a9f1c491e0125836a3c75fec0f56b3064563316b06c0e0ecb6f073a185021f5` |
-| extracted kernel.bin | `3e370858c18794d262a0595bc10fc4af47a2a036473f2855493e508e9dd17567` |
-| exfat_core.ko | `22f43de04d7ee4ff4183e99474e4b3c0a02a3690f1aa0636961daceebfe602cf` |
-| exfat_fs.ko | `e86e85c54e7b8feeb1f8bc56ca3ef877bb9bac09da65d8a3b020d76f964f5a90` |
+| T-KTMAKUC.zip | `f09733b139fd4be18468ad211ba5e867496d626932a2e271027abb4bf59b2d34` |
+| upgrade.msd | `1883734c4892a5a4da090992cbd6c41ff95a5d2405c98c6ab93b3103416069cf` |
+| out-kantm/uImage | `0d950f3d70b51aa43303998a8a8f6cbf21dddf8f041edd4e7d5560699a00ae2a` |
+| out-kantm/platform.img | `ab278426542896558bd1a35782f79055510dd9cd21e42ced0c1b24dd622ce6b8` |
+| kantm-analysis/kernel.bin (base `0xc0008000`) | `98f9a77ed88f565395d18c84ada116ae4527cd65c29aef7afd265f47615dbb8a` |
+| exfat_core.ko | `bca8156fcc0134f3ca471f0738abd5cac642a177be47cf307f8c2b6e2509d11c` |
+| exfat_fs.ko | `573766ec18b3465258b1c7fc21bbf68d64e956edbad3d944742565f2038f24d2` |
 
-Archive reference:
-
-```text
-https://org.downloadcenter.samsung.com/content/FM/202607/20260729103150980/T-KTM2DEUC.zip
-```
-
-Firmware and extracted vendor files are not redistributed. The `info.txt`
-inside the archive reports version 1400.2, build date 2026-06-05 and key
-`2018_KANTM2_(A)/(R)`.
+Firmware extraction used `unzip` → `upgrade.msd` (MSDU11), `bugficks/msddecrypt`
+with key `T-KTM = d0d49d5f36f5c0da50062fbf32168f5b`, and `gtors/vdfs-unpack` for
+the VDFS4 `platform.img` rootfs. Firmware and extracted vendor files are not
+redistributed.
 
 ## Operational limits
 
 The USB stick is required at every cold boot and root does not survive a
-restart: the exploit writes nothing to the TV firmware and installs no boot
-hook. Leaving the stick inserted across several boots produced a reboot loop on
-the validated unit. Remove it once the shell is established.
+restart: the UEP patch is RAM-only, the injected chain is volatile, and nothing
+is written to the TV firmware. Persistent state under `/opt` (dropbear binary
+and host keys) is preserved, but SSH is not re-established without the stick.
+Leaving the stick inserted across several boots caused a reboot loop on the
+validated unit; remove it once the shell is established.
 
 Static compatibility is not permission to use an image on another set. A wrong
 address can hang or reboot the TV.

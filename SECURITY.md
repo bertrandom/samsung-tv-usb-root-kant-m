@@ -1,24 +1,29 @@
 # Security / responsible use
 
-This repository contains a working kernel exploit for one Samsung TV firmware
-family. Use it only on hardware you own or are explicitly authorized to test.
+This repository contains a working kernel exploit for a Samsung TV firmware
+target. Use it only on hardware you own or are explicitly authorized to test.
 
-The port was hardware-tested only on QE49Q6FNA with T-KTM2DEUC 1400.2. The
-exFAT bug is present across the Kant-M2 platform, but the kernel addresses are
-specific to the kernel image. A mismatch can hang or reboot the TV. Static
-compatibility is not permission to use an image on another set.
+The port was hardware-tested only on a 2017 Samsung Frame with Kant-M firmware
+T-KTMAKUC 1410.1. The exFAT bug is present across the Kant family, but the
+kernel addresses, trampoline and frame layout are specific to the kernel image.
+A mismatch can hang or reboot the TV. Static compatibility is not permission to
+use an image on another set.
 
 Before testing:
 
 * keep the official firmware recovery image available;
 * verify the generated image checksum and the destination block device;
-* keep the USB stick inserted for every cold boot: nothing is installed on the
-  TV and root does not survive a restart;
+* keep the USB stick required for every cold boot: root established by the
+  injected chain does not survive a restart;
+* remove the stick once the shell is established (leaving it inserted across
+  boots caused reboot loops on the validated unit);
 * understand that a failed p1 trigger can require a power cycle.
 
-The root shell is a plain TCP reverse shell: commands and output are not
-encrypted. Keep the listener on a trusted LAN, or tunnel it through SSH/VPN;
-never expose its port to the internet.
+Root is served by dropbear over SSH (key-only, root) started by the p2
+bootstrap after the UEP gate is patched in RAM. The port defaults to 22 and
+listens on all interfaces; keep it on a trusted LAN or firewall it. The
+unsigned dropbear binary runs only because the UEP gate is patched in RAM for
+the current boot.
 
 Do not submit device-private certificates, keys, serial numbers, live
 inventory, or proprietary firmware/modules to this repository. Never commit a

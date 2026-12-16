@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-# Kant-M2 adaptation; see docs/PROVENANCE.md.
-"""Compose a two-partition USB image for the Kant-M2 first-root probe.
+# Kant-M adaptation; see docs/PROVENANCE.md.
+"""Compose a two-partition USB image for the Kant-M chain.
 
-    p1  exFAT   the crafted trigger (out/p1_kant*.img)
-    p2  FAT32   writable proof partition (ROOT_PROOF.txt)
-
-The FAT32 partition is an operator-supplied proof volume. A valid partition
-does not guarantee a successful mount or a successful runtime proof write.
+    p1  exFAT   the crafted trigger (out/kant-m-*/p1.img)
+    p2  FAT     dropbear payload (FAT16, type 0x0e) or proof volume (FAT32,
+                type 0x0c)
 
 Layout: MBR at LBA 0, p1 at LBA 2048 (1 MiB), p2 immediately after p1.
-Partition types: 0x07 (exFAT) and 0x0C (FAT32 LBA).
+Partition types default to 0x07 (exFAT) and 0x0C (FAT32 LBA); the dropbear
+builder passes --p2-type 0x0e for FAT16.
 """
 import argparse
 import os
