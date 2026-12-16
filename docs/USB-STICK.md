@@ -21,6 +21,20 @@ Defaults: `--target kant-m`, `--variant dropbear`, and
 selected target/variant is removed and rebuilt. `--out-dir PATH` selects another
 output root.
 
+A container builder is also provided. Build it with
+`docker build -t samsung-tv-usb-root-kant-m .`, then run it with the public key
+mounted at `/keys/authorized_keys` and `out/` mounted at `/src/out`:
+
+```sh
+docker run --rm \
+  -v "$HOME/.ssh/id_ed25519.pub:/keys/authorized_keys:ro" \
+  -v "$PWD/out:/src/out" \
+  samsung-tv-usb-root-kant-m
+```
+
+Alternatively pass key text with `-e AUTHORIZED_KEYS="$(cat ~/.ssh/id_ed25519.pub)"`
+or append `--authorized-keys /path/in/container`.
+
 Output:
 
 ```text

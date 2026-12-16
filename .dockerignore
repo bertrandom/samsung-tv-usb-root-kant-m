@@ -1,0 +1,12 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.py[cod]
+out
+*.img
+*.bin
+*.log
+.DS_Store
+.env
+.env.*
