@@ -7,7 +7,7 @@
 | 2017 Samsung Frame / Kant-M / T-KTMAKUC 1410.1 | Root SSH shell observed on one device |
 | Other Kant-M models on the same kernel image | Same exFAT driver path; kernel constants must match byte-for-byte |
 | Other Kant-M firmware releases | Kernel addresses, trampoline and frame layout must be re-derived unless the kernel is identical |
-| Kant-M2 / upstream Muse-M / T-MSMDEUC targets | Outside this port; use the upstream project or a separate port |
+| Upstream Muse-M / T-MSMDEUC targets | Outside this port; use the upstream project or a separate port |
 
 The original research and this port target the 2017 Samsung Frame on the
 Kant-M platform, firmware `T-KTMAKUC` 1410.1
@@ -17,7 +17,7 @@ Kant-M platform, firmware `T-KTMAKUC` 1410.1
 The exFAT `num_ext` overflow lives in the shipped `exfat_core.ko` and is present
 in the Kant-M driver. The vulnerable module is byte-identical across the Kant
 family checked here, and the injection offset (1420) and ffsReadDir frame
-geometry carry across. The kernel chain is different from Kant-M2: the cave
+geometry carry across. The kernel chain is specific to this firmware: the cave
 address and gadgets, the trampoline needed because Kant-M's copy window reads
 its length from `r5`, the UEP gate and the usermode-helper symbol are read from
 a specific `kernel.bin`. A different firmware release can change any of them.

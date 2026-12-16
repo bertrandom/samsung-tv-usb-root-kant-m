@@ -44,8 +44,7 @@ class OfflineChecks(unittest.TestCase):
         result = self.run_tool('build.py', '--authorized-keys', '/nonexistent-key.pub',
                                success=False)
         self.assertIn('authorized key not found', result.stderr)
-        # Legacy M2 and non-dropbear variants are no longer supported.
-        self.run_tool('build.py', '--target', 'kant-m2', success=False)
+        # Non-dropbear variants are no longer supported.
         self.run_tool('build.py', '--variant', 'proof', success=False)
         self.run_tool('build.py', '--variant', 'dropbear-nouep', success=False)
 

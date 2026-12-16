@@ -47,8 +47,8 @@ ffsReadDir (exfat_core.ko 0x25fc):
 Saved slots sit at `uniname+520 … uniname+556`. Because
 `ip = r8+0x310 = uniname+1420` at the epilogue, the attacker-controlled blob is
 injected at **stream offset 1420**. The vulnerable `exfat_core.ko` is
-byte-identical across the Kant family; the container geometry is taken from
-Kant-M2 and applies unchanged.
+byte-identical across the Kant family, so the container geometry applies
+unchanged.
 
 ## 3. Kernel constants re-derived for Kant-M
 
@@ -98,8 +98,8 @@ produced from the `ldm` frame's `r4` by a two-instruction trampoline:
 ```
 
 The `ldm` frame sets `r4 = DEST`, `r9 = copy window`, `pc = trampoline`. Because
-the copy-window exit is a 9-register pop (`sub sp,fp,#0x24`), the cave layout
-shifts 4 bytes relative to Kant-M2:
+the copy-window exit is a 9-register pop (`sub sp,fp,#0x24`), giving the
+Kant-M cave layout:
 
 ```text
 CAVE        0xc0008400   copy-window exit frame (9 registers)

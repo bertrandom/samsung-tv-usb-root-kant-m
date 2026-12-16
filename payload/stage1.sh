@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kant-M / Kant-M2 dropbear bootstrap, sourced by the tiny kernel command:
+# Kant-M dropbear bootstrap, sourced by the tiny kernel command:
 #   for d in /opt/media/*;do [ -r $d/stage1.sh ]&&. $d/stage1.sh&&break;done
 #
 # Everything lives here so the kernel command (and therefore the injected exFAT
