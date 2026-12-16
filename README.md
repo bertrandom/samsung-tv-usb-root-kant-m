@@ -1,4 +1,4 @@
-# samsung-tv-usb-root-kant-m2
+# samsung-tv-usb-root-kant-m
 
 Kant-M port of [Luminger/samsung-tv-usb-root](https://github.com/Luminger/samsung-tv-usb-root).
 
