@@ -20,9 +20,6 @@ uid=0(root) gid=0(root) groups=0(root),29(audio),6505(pulse-access),6506(pulse-r
 Linux Samsung 4.1.10 #1 SMP PREEMPT Wed Jun 11 23:42:23 UTC 2025 armv7l GNU/Linux
 ```
 
-The installed `org.tizen.art-app` system RPM was confirmed via `pkgcmd` at
-version `0.9.1` (binaries under `/usr/apps/org.tizen.art-app/bin/`).
-
 The USB has two partitions:
 
 1. an 8 MiB exFAT filesystem whose crafted `num_ext` entry triggers the shipped
