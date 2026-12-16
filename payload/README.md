@@ -40,7 +40,8 @@ patch; it is not invoked automatically by `stage1.sh`.
 The default build is the Kant-M dropbear image:
 
 ```sh
-python3 tools/build.py --authorized-keys ~/.ssh/id_ed25519.pub
+uv sync
+uv run python tools/build.py --authorized-keys ~/.ssh/id_ed25519.pub
 ```
 
 `--target kant-m` and `--variant dropbear` are the defaults. Output

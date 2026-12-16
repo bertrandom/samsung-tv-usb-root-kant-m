@@ -145,7 +145,7 @@ installs dropbear under `/opt/bin`, generates/preserves host keys under
 
 ## 5. Verification and artifacts
 
-Per-variant pipeline: stage (`clang -target armv7-none-eabi`) → cave blob →
+Build pipeline: dropbear stage (`clang -target armv7-none-eabi`) → cave blob →
 8 MiB exFAT trigger (`num_ext` computed from blob length) → 80 MiB
 two-partition USB image. The independent verifier parses the exFAT boot sector
 and FAT chain from scratch, reconstructs the 30-byte name stream and checks the

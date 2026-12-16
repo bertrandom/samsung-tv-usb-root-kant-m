@@ -1,0 +1,12 @@
+[project]
+name = "samsung-tv-usb-root-kant-m"
+version = "0.1.0"
+description = "USB root chain for the 2017 Samsung Frame on the Kant-M platform"
+requires-python = ">=3.11"
+dependencies = [
+    "pyelftools==0.33",
+    "capstone==5.0.9",
+]
+
+[tool.uv]
+package = false

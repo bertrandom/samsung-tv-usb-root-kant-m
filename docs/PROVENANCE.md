@@ -65,12 +65,10 @@ validation does not automatically extend to this target.
 
 * Kant-M kernel constants, trampoline (`0xc0417e58`), copy-window chain,
   9-register frame layout and UEP gate at `0xc0211c70`.
-* Fixed-cave kernel stages for proof, UEP, dropbear, marker and diagnostic
-  profiles.
+* Fixed-cave dropbear kernel stage with UEP patch in RAM.
 * Trigger builder and independent first-principles exFAT verifier for the
   Kant-M frame words (`r5@524`, `fp@548`, `sp@552`, `pc@556`).
 * FAT16 dropbear payload volume builder (`mtools`) and `stage1.sh` bootstrap.
-* Deterministic FAT32 proof-volume generator for the non-dropbear variants.
 * Offline packaging and image tests.
 
 ## License

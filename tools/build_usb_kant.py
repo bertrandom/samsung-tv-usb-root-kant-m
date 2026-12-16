@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Kant-M adaptation; see docs/PROVENANCE.md.
-"""Compose a two-partition USB image for the Kant-M chain.
+"""Compose the two-partition dropbear USB image for the Kant-M chain.
 
-    p1  exFAT   the crafted trigger (out/kant-m-*/p1.img)
-    p2  FAT     dropbear payload (FAT16, type 0x0e) or proof volume (FAT32,
-                type 0x0c)
+    p1  exFAT   the crafted trigger (out/kant-m-dropbear/p1.img)
+    p2  FAT16   dropbear payload (type 0x0e)
 
 Layout: MBR at LBA 0, p1 at LBA 2048 (1 MiB), p2 immediately after p1.
-Partition types default to 0x07 (exFAT) and 0x0C (FAT32 LBA); the dropbear
-builder passes --p2-type 0x0e for FAT16.
+Partition types: 0x07 (exFAT) and 0x0E (FAT16).
 """
 import argparse
 import os
@@ -34,8 +32,8 @@ def main():
     ap.add_argument("--total-mb", type=int, default=80)
     ap.add_argument("--p1-type", type=lambda x: int(x, 0), default=0x07,
                     help="MBR type of the first partition (default 0x07 exFAT)")
-    ap.add_argument("--p2-type", type=lambda x: int(x, 0), default=0x0C,
-                    help="MBR type of the second partition (default 0x0C FAT32)")
+    ap.add_argument("--p2-type", type=lambda x: int(x, 0), default=0x0E,
+                    help="MBR type of the second partition (default 0x0E FAT16)")
     a = ap.parse_args()
 
     p1 = open(a.p1, "rb").read()

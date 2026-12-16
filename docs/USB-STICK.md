@@ -6,21 +6,20 @@ ARMv7.
 
 ## Build
 
-Dependencies: Python 3.11+, `pyelftools==0.33`, `capstone==5.0.9`, Clang with
-ARM integrated-assembler support, and `mtools` (`mformat`, `mcopy`, `mdir`) for
-the FAT16 p2 payload partition. The pinned Python versions are in
-`requirements.txt`.
+Dependencies: [`uv`](https://docs.astral.sh/uv/), Python 3.11+, Clang with ARM
+integrated-assembler support, and `mtools` (`mformat`, `mcopy`, `mdir`) for the
+FAT16 p2 payload partition. Python dependencies (`pyelftools==0.33`,
+`capstone==5.0.9`) are declared in `pyproject.toml` and locked in `uv.lock`.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python tools/build.py --authorized-keys ~/.ssh/id_ed25519.pub
+uv sync
+uv run python tools/build.py --authorized-keys ~/.ssh/id_ed25519.pub
 ```
 
 Defaults: `--target kant-m`, `--variant dropbear`, and
-`--authorized-keys ~/.ssh/id_ed25519.pub`. The build refuses to reuse an
-existing output directory. `--out-dir PATH` selects another output root.
+`--authorized-keys ~/.ssh/id_ed25519.pub`. An existing output directory for the
+selected target/variant is removed and rebuilt. `--out-dir PATH` selects another
+output root.
 
 Output:
 
@@ -117,35 +116,23 @@ MBR at LBA 0, p1 at LBA 2048 (type `0x07`, 16384 sectors), p2 at LBA 18432
    installs `authorized_keys` and host keys under `/opt/etc/dropbear`, and
    starts it on `0.0.0.0:22` (key-only, root).
 
-## Variants
+## Variant
 
-| Variant | Purpose |
-|---|---|
-| `dropbear` (default) | UEP patch + SSH dropbear root from p2; validated procedure |
-| `dropbear-nouep` | same p2 bootstrap without UEP patch (diagnostic) |
-| `proof` | early proof-file experiment without UEP patch |
-| `proof-uep` | early proof-file experiment with UEP patch |
-| `marker` | raw-marker diagnostic experiment |
-| `uepmarker` | raw-marker diagnostic with UEP patch |
-
-The non-dropbear variants are research history, not validated root procedures.
-Diagnostic stages write markers into the USB's unused pre-partition gap. Stages
-with a UEP profile patch the UEP gate in kernel RAM. They do not write TV
-firmware. Inspect the selected stage before using an image.
+The only supported variant is `dropbear` (the default): it patches the UEP gate
+in kernel RAM, mounts p2, runs `stage1.sh`, and starts the SSH root service. It
+does not write TV firmware.
 
 ## Independent verification
 
 ```sh
-python tools/verify_trigger_kant.py out/kant-m-dropbear/p1.img \
+uv run python tools/verify_trigger_kant.py out/kant-m-dropbear/p1.img \
   --cave-blob out/kant-m-dropbear/cave.bin
 ```
 
 The verifier parses the exFAT boot sector and FAT chain from scratch,
 reconstructs the 30-byte-per-entry name stream, and checks the Kant-M frame
 words (`r5@524`, `fp@548`, `sp@552`, `pc@556`) and the injected cave blob.
-`make_dropbear_volume.py` builds the FAT16 p2 via mtools;
-`make_proof_volume.py` builds the deterministic 64 MiB FAT32 proof volume used
-by the non-dropbear variants.
+`make_dropbear_volume.py` builds the FAT16 p2 via mtools.
 
 An offline verifier PASS checks file layout and embedded frame data. It is not
 a runtime root result.

@@ -39,25 +39,24 @@ device-specific stack address, firmware rewrite or module padding is required.
 
 ## Build a stick
 
-Requires Python 3.11 or newer, `pyelftools==0.33`, `capstone==5.0.9`, Clang
-with ARM integrated-assembler support, and `mtools` (`mformat`, `mcopy`,
-`mdir`) for the FAT16 payload partition.
+Requires [`uv`](https://docs.astral.sh/uv/), Python 3.11 or newer, Clang with
+ARM integrated-assembler support, and `mtools` (`mformat`, `mcopy`, `mdir`) for
+the FAT16 payload partition. Python dependencies (`pyelftools==0.33`,
+`capstone==5.0.9`) are declared in `pyproject.toml` and locked in `uv.lock`.
 
 The default build is the validated `dropbear` variant for the `kant-m` target:
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python tools/build.py --authorized-keys ~/.ssh/id_ed25519.pub
+uv sync
+uv run python tools/build.py --authorized-keys ~/.ssh/id_ed25519.pub
 ```
 
 `--target kant-m` and `--variant dropbear` are the defaults and may be omitted.
 `--authorized-keys` defaults to `~/.ssh/id_ed25519.pub`. Output is
 `out/kant-m-dropbear/usb.img`, together with its component files and
-`manifest.json` recording sizes and SHA-256 hashes. Existing output directories
-are refused. The build writes regular files only; it does not connect to a TV
-or flash a disk.
+`manifest.json` recording sizes and SHA-256 hashes. An existing
+`out/kant-m-dropbear` directory is removed and rebuilt. The build writes regular
+files only; it does not connect to a TV or flash a disk.
 
 Flash the image to the whole USB device:
 
@@ -187,6 +186,8 @@ payload/               dropbear binary and p2 bootstrap scripts
 research/findings/     Kant-M frame geometry, gadget addresses and static analysis
 docs/                  compatibility, provenance and operator notes
 tests/                 offline packaging and image checks
+pyproject.toml         uv project dependencies
+uv.lock                locked Python dependency resolution
 ```
 
 ## Public prerequisites not included
