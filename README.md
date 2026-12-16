@@ -200,7 +200,9 @@ To rebuild addresses for another firmware, provide your legally obtained
 The original USB-root research, the exFAT `num_ext` trigger builder, the
 fixed-cave approach and the static dropbear payload come from
 [Luminger/samsung-tv-usb-root](https://github.com/Luminger/samsung-tv-usb-root).
-This repository adapts that work to the Kant-M platform.
+This repository adapts that work to the Kant-M platform; the port originated in
+the [GiuseppeFiorillo/samsung-tv-usb-root-kant-m2](https://github.com/GiuseppeFiorillo/samsung-tv-usb-root-kant-m2)
+fork.
 
 ## License
 
